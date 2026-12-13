@@ -1,56 +1,52 @@
 class Solution {
 public:
     string minWindow(string s, string t) {
+        int n = s.size();
+        int m = t.size();
 
-        if (s.empty() || t.empty())
+        if(n<m)
+        {
             return "";
 
-        unordered_map<char, int> need;
-        unordered_map<char, int> window;
-
-     
-        for (char c : t) {
+        }
+        vector<int> need(128,0);
+        for(char c:t)
+        {
             need[c]++;
         }
-
         int left = 0;
-        int count = 0;
+        int remaining = m;
         int minLen = INT_MAX;
-        int start = 0;
+        int bestStart = 0;
 
-        for (int right = 0; right < s.size(); right++) {
-
-        
-            window[s[right]]++;
-
-    
-            if (need.count(s[right]) &&
-                window[s[right]] <= need[s[right]]) {
-                count++;
+        for(int right=0 ; right<n ; right++)
+        {
+            if(need[s[right]] > 0)
+            {
+                remaining--;
             }
-
-        
-            while (count == t.size()) {
-
-                if (right - left + 1 < minLen) {
-                    minLen = right - left + 1;
-                    start = left;
+            need[s[right]]--;
+            while(remaining == 0)
+            {
+                int windowLen = right - left + 1;
+                if(windowLen < minLen )
+                {
+                    minLen = windowLen;
+                    bestStart = left;
                 }
-
-           
-                if (need.count(s[left]) &&
-                    window[s[left]] <= need[s[left]]) {
-                    count--;
+                need[s[left]]++;
+                if(need[s[left]] > 0)
+                {
+                    remaining++;
                 }
-
-                window[s[left]]--;
                 left++;
             }
         }
-
-        if (minLen == INT_MAX)
+        if(minLen == INT_MAX)
+        {
             return "";
-
-        return s.substr(start, minLen);
+        }
+        return s.substr(bestStart, minLen);
+        
     }
 };
